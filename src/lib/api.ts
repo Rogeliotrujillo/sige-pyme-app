@@ -25,9 +25,19 @@ async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T>
     headers,
   });
 
-  const data = await response.json().catch(() => ({}));
+  const rawText = await response.text();
+  let data: any = null;
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch {
+    data = null;
+  }
+
   if (!response.ok) {
-    throw new Error(data.error || 'Error al comunicarse con el servidor.');
+    throw new Error(data?.error || `Error al comunicarse con el servidor (HTTP ${response.status}).`);
+  }
+  if (data === null) {
+    throw new Error('El servidor no devolvió una respuesta JSON válida.');
   }
   return data as T;
 }
