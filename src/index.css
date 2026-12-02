@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Colors */
+  --color-primary: #493ee5;
+  --color-primary-container: #635bff;
+  --color-on-primary: #ffffff;
+  --color-background: #f9f9ff;
+  --color-on-background: #191c22;
+  --color-surface: #f9f9ff;
+  --color-on-surface: #191c22;
+  --color-on-surface-variant: #464555;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f2f3fc;
+  --color-surface-container: #ecedf6;
+  --color-surface-container-high: #e6e8f0;
+  --color-surface-container-highest: #e1e2ea;
+  --color-outline: #777587;
+  --color-outline-variant: #c7c4d8;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-tertiary: #006940;
+  --color-tertiary-container: #008553;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #f2fff3;
+  --color-secondary-container: #dfe2ea;
+  --color-on-secondary-container: #61656b;
+  --color-inverse-surface: #2d3037;
+  --color-inverse-on-surface: #eff0f9;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar matching layout specification */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c7c4d8;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a5a2b8;
+}
+
+/* Page animations or transition styles if needed */
+.glass-sidebar {
+  backdrop-filter: blur(12px);
+  background-color: rgba(242, 243, 252, 0.85);
+}
