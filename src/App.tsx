@@ -250,6 +250,7 @@ export default function App() {
                   transactions={transactions}
                   products={products}
                   customers={customers}
+                  companyConfig={companyConfig}
                   onAddTransactionClick={() => handleNavigate('pos', 'slide_up')}
                 />
               )}

@@ -118,42 +118,83 @@ interface AuthenticatedRequest extends Request {
 // Environment, Password & Stateless Token Utilities
 // ============================================================================
 
+function readEnv(name: string): string | undefined {
+  const fromProcess = typeof process !== 'undefined' && process.env ? process.env[name] : undefined;
+  if (fromProcess && fromProcess.trim()) return fromProcess;
+  try {
+    const netlifyEnv = (globalThis as { Netlify?: { env?: { get?: (k: string) => string | undefined } } }).Netlify?.env;
+    const fromNetlify = netlifyEnv?.get?.(name);
+    if (fromNetlify && fromNetlify.trim()) return fromNetlify;
+  } catch {
+    // ignore if Netlify global is unavailable
+  }
+  return fromProcess;
+}
+
 function cleanEnv(val: string | undefined): string {
   return (val || '').trim().replace(/^['"]|['"]$/g, '');
 }
 
-function normalizeSupabaseUrl(raw: string | undefined): string | null {
-  const cleaned = cleanEnv(raw).replace(/\/+$/, '');
-  if (!cleaned) return null;
-  const dashMatch = cleaned.match(/^https?:\/\/(?:app\.)?supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
-  if (dashMatch) {
-    return `https://${dashMatch[1]}.supabase.co`;
+function normalizeSupabaseUrl(raw: string | undefined): { url: string | null; invalidReason?: string } {
+  let cleaned = cleanEnv(raw);
+  if (!cleaned) return { url: null };
+
+  // Strip accidental "SUPABASE_URL=" prefix if user pasted the key=value pair
+  cleaned = cleaned.replace(/^SUPABASE_URL\s*=\s*/i, '').trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, '');
+  if (!cleaned) return { url: null };
+
+  if (/^(postgres|postgresql):\/\//i.test(cleaned)) {
+    return {
+      url: null,
+      invalidReason: 'SUPABASE_URL tiene una cadena PostgreSQL. Usa la Project URL HTTPS de Supabase (ej. https://tuproyecto.supabase.co).',
+    };
   }
+
+  const dashMatch = cleaned.match(/^https?:\/\/(?:app\.)?supabase\.com\/dashboard\/project\/([a-z0-9-]+)/i);
+  if (dashMatch) {
+    return { url: `https://${dashMatch[1]}.supabase.co` };
+  }
+
+  if (!/^https?:\/\//i.test(cleaned) && /^[a-z0-9.-]+\.[a-z]{2,}(?:\/.*)?$/i.test(cleaned)) {
+    cleaned = `https://${cleaned}`;
+  }
+
   try {
     const parsed = new URL(cleaned);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
-    return parsed.origin;
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return {
+        url: null,
+        invalidReason: 'El valor de SUPABASE_URL no usa http/https. Debe tener formato https://<proyecto>.supabase.co.',
+      };
+    }
+    return { url: parsed.origin };
   } catch {
-    return null;
+    return {
+      url: null,
+      invalidReason: 'El valor de SUPABASE_URL en las variables de entorno no es una URL válida (debe ser https://<proyecto>.supabase.co).',
+    };
   }
 }
+
+let ephemeralSessionSecret: string | null = null;
 
 // Derive a deterministic signing key from SESSION_SECRET or SUPABASE_SERVICE_ROLE_KEY
 // so Bearer tokens verify consistently across stateless Netlify Function invocations.
 function getSessionSecret(): string {
-  const explicit = cleanEnv(process.env.SESSION_SECRET);
+  const explicit = cleanEnv(readEnv('SESSION_SECRET'));
   if (explicit) return explicit;
-  const supabaseKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const supabaseKey = cleanEnv(readEnv('SUPABASE_SERVICE_ROLE_KEY') || readEnv('SUPABASE_SERVICE_KEY'));
   if (supabaseKey) {
     return crypto
       .createHmac('sha256', 'sige-pyme-session-v1')
       .update(supabaseKey)
       .digest('hex');
   }
-  return crypto.randomBytes(32).toString('hex');
+  if (!ephemeralSessionSecret) {
+    ephemeralSessionSecret = crypto.randomBytes(32).toString('hex');
+  }
+  return ephemeralSessionSecret;
 }
-
-const SESSION_SECRET = getSessionSecret();
 
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -179,7 +220,7 @@ function verifyPassword(password: string, storedHash: string): boolean {
 function signToken(payload: AuthTokenPayload): string {
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const signature = crypto
-    .createHmac('sha256', SESSION_SECRET)
+    .createHmac('sha256', getSessionSecret())
     .update(encoded)
     .digest('base64url');
   return `${encoded}.${signature}`;
@@ -192,7 +233,7 @@ function verifyToken(token: string): AuthTokenPayload | null {
   if (!encoded || !providedSig) return null;
 
   const expectedSig = crypto
-    .createHmac('sha256', SESSION_SECRET)
+    .createHmac('sha256', getSessionSecret())
     .update(encoded)
     .digest('base64url');
 
@@ -233,26 +274,71 @@ function formatSupabaseError(error: any, fallbackMessage: string): string {
   return fallbackMessage;
 }
 
-function initSupabase(): SupabaseClient | null {
-  const url = normalizeSupabaseUrl(
-    process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL
+let cachedSupabaseSig = '';
+let cachedSupabaseClient: SupabaseClient | null = null;
+
+function resolveSupabase(): {
+  client: SupabaseClient | null;
+  missingKeys: string[];
+  configError: string | null;
+} {
+  const rawUrl = cleanEnv(
+    readEnv('SUPABASE_URL') || readEnv('NEXT_PUBLIC_SUPABASE_URL') || readEnv('VITE_SUPABASE_URL')
   );
-  const key = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
-  if (!url || !key) return null;
-  return createClient(url, key, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  });
+  const rawKey = cleanEnv(
+    readEnv('SUPABASE_SERVICE_ROLE_KEY') || readEnv('SUPABASE_SERVICE_KEY')
+  ).replace(/^SUPABASE_SERVICE_ROLE_KEY\s*=\s*/i, '').trim().replace(/^['"]|['"]$/g, '');
+
+  const missingKeys: string[] = [];
+  if (!rawUrl) missingKeys.push('SUPABASE_URL');
+  if (!rawKey) missingKeys.push('SUPABASE_SERVICE_ROLE_KEY');
+
+  if (missingKeys.length > 0) {
+    return {
+      client: null,
+      missingKeys,
+      configError: `Este deploy de Netlify aún no recibe: ${missingKeys.join(' y ')}. Verifica que el contexto "Production" tenga valor (en "4 deploy contexts"), desmarca "Contains secret values" si es necesario y ejecuta Deploys → Trigger deploy → Clear cache and deploy site.`,
+    };
+  }
+
+  const parsed = normalizeSupabaseUrl(rawUrl);
+  if (!parsed.url) {
+    return {
+      client: null,
+      missingKeys: [],
+      configError: parsed.invalidReason || 'El valor de SUPABASE_URL no es válido.',
+    };
+  }
+
+  const sig = `${parsed.url}|${rawKey}`;
+  if (!cachedSupabaseClient || cachedSupabaseSig !== sig) {
+    cachedSupabaseClient = createClient(parsed.url, rawKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+    cachedSupabaseSig = sig;
+  }
+
+  return {
+    client: cachedSupabaseClient,
+    missingKeys: [],
+    configError: null,
+  };
 }
 
-const supabase = initSupabase();
-const isServerlessRuntime = Boolean(
-  process.env.NETLIFY === 'true' ||
-  process.env.AWS_LAMBDA_FUNCTION_NAME ||
-  process.env.LAMBDA_TASK_ROOT
-);
+function getSupabase(): SupabaseClient | null {
+  return resolveSupabase().client;
+}
+
+function isServerlessRuntime(): boolean {
+  return Boolean(
+    readEnv('NETLIFY') === 'true' ||
+    readEnv('AWS_LAMBDA_FUNCTION_NAME') ||
+    readEnv('LAMBDA_TASK_ROOT')
+  );
+}
 
 const fallbackStore = {
   companyConfig: {
@@ -456,6 +542,7 @@ function mapCustomers(
 // ============================================================================
 
 async function getUserByUsername(username: string): Promise<UserRecord | null> {
+  const supabase = getSupabase();
   const normalized = username.trim().toLowerCase();
   if (!supabase) {
     return fallbackStore.users.find(u => u.username.toLowerCase() === normalized) || null;
@@ -473,6 +560,7 @@ async function getUserByUsername(username: string): Promise<UserRecord | null> {
 }
 
 async function getUserById(id: string): Promise<UserRecord | null> {
+  const supabase = getSupabase();
   if (!supabase) {
     return fallbackStore.users.find(u => u.id === id) || null;
   }
@@ -489,6 +577,7 @@ async function getUserById(id: string): Promise<UserRecord | null> {
 }
 
 async function fetchBootstrapData(role: Role) {
+  const supabase = getSupabase();
   if (!supabase) {
     return {
       companyConfig: mapCompanyConfig(fallbackStore.companyConfig),
@@ -555,9 +644,10 @@ export function createApiApp(): express.Express {
       next();
       return;
     }
-    if (!supabase && isServerlessRuntime) {
+    const { client, configError } = resolveSupabase();
+    if (!client && isServerlessRuntime()) {
       res.status(503).json({
-        error: 'Faltan las variables SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en la configuración de Netlify (Environment variables).',
+        error: configError || 'Faltan las variables SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en Netlify.',
       });
       return;
     }
@@ -609,9 +699,11 @@ export function createApiApp(): express.Express {
   }
 
   app.get('/api/health', (_req: Request, res: Response) => {
+    const { client, missingKeys } = resolveSupabase();
     res.json({
       ok: true,
-      database: supabase ? 'supabase' : 'memory',
+      database: client ? 'supabase' : 'memory',
+      missing: missingKeys,
     });
   });
 
@@ -672,6 +764,7 @@ export function createApiApp(): express.Express {
       const assignedRole: Role = 'Vendedor';
 
       let createdUser: UserRecord;
+      const supabase = getSupabase();
       if (!supabase) {
         if (fallbackStore.users.some(u => u.username.toLowerCase() === cleanUsername)) {
           res.status(409).json({ error: 'Ese nombre de usuario ya está registrado.' });
@@ -769,6 +862,7 @@ export function createApiApp(): express.Express {
 
       const demand = computeDemand(parsedStock, parsedMin);
       const supplierStr = typeof supplier === 'string' && supplier.trim() ? supplier.trim() : 'Proveedor Local';
+      const supabase = getSupabase();
 
       if (!supabase) {
         if (fallbackStore.products.some(p => p.code.toLowerCase() === code.trim().toLowerCase())) {
@@ -843,6 +937,7 @@ export function createApiApp(): express.Express {
 
       const demand = computeDemand(parsedStock, parsedMin);
       const supplierStr = typeof supplier === 'string' && supplier.trim() ? supplier.trim() : 'Proveedor Local';
+      const supabase = getSupabase();
 
       if (!supabase) {
         const idx = fallbackStore.products.findIndex(p => p.id === id);
@@ -905,6 +1000,7 @@ export function createApiApp(): express.Express {
   app.delete('/api/products/:id', requireAuth, requireRoles('Admin', 'Gerente'), async (req: Request, res: Response) => {
     try {
       const id = req.params.id;
+      const supabase = getSupabase();
       if (!supabase) {
         fallbackStore.products = fallbackStore.products.filter(p => p.id !== id);
         res.json({ deleted: true });
@@ -936,6 +1032,7 @@ export function createApiApp(): express.Express {
         ? email.trim()
         : `${cleanName.toLowerCase().replace(/\s+/g, '')}@email.pa`;
       const cleanLocation = typeof location === 'string' && location.trim() ? location.trim() : 'Ciudad de Panamá';
+      const supabase = getSupabase();
 
       if (!supabase) {
         if (fallbackStore.customers.some(c => c.cedula.toLowerCase() === cleanCedula.toLowerCase())) {
@@ -1025,6 +1122,7 @@ export function createApiApp(): express.Express {
 
       const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
       const isUuid = (val: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+      const supabase = getSupabase();
 
       if (!supabase) {
         const config = fallbackStore.companyConfig;
@@ -1371,6 +1469,7 @@ export function createApiApp(): express.Express {
       const yappyEnabled = paymentMethods?.yappy !== undefined ? Boolean(paymentMethods.yappy) : true;
       const efectivoEnabled = paymentMethods?.efectivo !== undefined ? Boolean(paymentMethods.efectivo) : true;
       const tarjetaEnabled = paymentMethods?.tarjeta !== undefined ? Boolean(paymentMethods.tarjeta) : true;
+      const supabase = getSupabase();
 
       if (!supabase) {
         fallbackStore.companyConfig = {
@@ -1437,6 +1536,7 @@ export function createApiApp(): express.Express {
         ? password.trim()
         : `${cleanUsername}123`;
       const passwordHash = hashPassword(rawPassword);
+      const supabase = getSupabase();
 
       if (!supabase) {
         if (fallbackStore.users.some(u => u.username.toLowerCase() === cleanUsername)) {
@@ -1491,6 +1591,7 @@ export function createApiApp(): express.Express {
         res.status(400).json({ error: 'Rol inválido.' });
         return;
       }
+      const supabase = getSupabase();
 
       if (!supabase) {
         const user = fallbackStore.users.find(u => u.id === id);
@@ -1529,6 +1630,7 @@ export function createApiApp(): express.Express {
         res.status(400).json({ error: 'No puedes desactivar tu propio usuario.' });
         return;
       }
+      const supabase = getSupabase();
 
       if (!supabase) {
         const user = fallbackStore.users.find(u => u.id === id);

@@ -1,17 +1,37 @@
 import React, { useState } from 'react';
-import { Screen, TransitionType, Transaction, Product, Customer } from '../types';
+import { Screen, TransitionType, Transaction, Product, Customer, CompanyConfig } from '../types';
+import { exportDashboardPdf } from '../lib/pdfExport';
 
 interface DashboardProps {
   onNavigate: (target: Screen, transition?: TransitionType) => void;
   transactions: Transaction[];
   products?: Product[];
   customers?: Customer[];
+  companyConfig?: CompanyConfig;
   onAddTransactionClick?: () => void;
 }
 
-export default function Dashboard({ onNavigate, transactions, products = [], customers = [], onAddTransactionClick }: DashboardProps) {
+export default function Dashboard({ onNavigate, transactions, products = [], customers = [], companyConfig, onAddTransactionClick }: DashboardProps) {
   const [selectedDay, setSelectedDay] = useState<string>('Jue');
   const [selectedPeriod, setSelectedPeriod] = useState<string>('Últimos 7 días');
+  const [exportStatus, setExportStatus] = useState<'idle' | 'done' | 'error'>('idle');
+
+  const handleExportPdf = () => {
+    try {
+      exportDashboardPdf({
+        companyConfig,
+        transactions,
+        products,
+        customers,
+      });
+      setExportStatus('done');
+      setTimeout(() => setExportStatus('idle'), 2500);
+    } catch (err) {
+      console.error('Error generating PDF:', err);
+      setExportStatus('error');
+      setTimeout(() => setExportStatus('idle'), 3000);
+    }
+  };
 
   // Dynamic Metrics based on state arrays
   const totalSalesValue = transactions.reduce((sum, tx) => sum + tx.amount, 0);
@@ -58,11 +78,26 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
             <span>{new Date().toLocaleDateString('es-PA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
           </div>
           <button
-            onClick={() => alert('Exportando resumen de operaciones de SIGE-PYME en formato PDF...')}
-            className="bg-white hover:bg-slate-100 text-on-surface px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-slate-200 shadow-sm transition-all active:scale-95 cursor-pointer font-sans"
+            type="button"
+            onClick={handleExportPdf}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border shadow-sm transition-all active:scale-95 cursor-pointer font-sans ${
+              exportStatus === 'done'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                : exportStatus === 'error'
+                ? 'bg-red-50 border-red-200 text-red-700'
+                : 'bg-white hover:bg-slate-100 text-on-surface border-slate-200'
+            }`}
           >
-            <span className="material-symbols-outlined text-[18px]">download</span>
-            <span>Exportar PDF</span>
+            <span className="material-symbols-outlined text-[18px]">
+              {exportStatus === 'done' ? 'check_circle' : exportStatus === 'error' ? 'error' : 'download'}
+            </span>
+            <span>
+              {exportStatus === 'done'
+                ? 'PDF descargado'
+                : exportStatus === 'error'
+                ? 'Error al exportar'
+                : 'Exportar PDF'}
+            </span>
           </button>
         </div>
       </section>
