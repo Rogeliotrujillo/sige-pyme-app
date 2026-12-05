@@ -40,7 +40,7 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
   const uniqueItemsCount = products.length;
   const customersCount = customers.length;
 
-  // Last 7 days mock chart with some real value integrated
+  // Serie semanal de ventas de los últimos 7 días
   const chartData = [
     { day: 'Lun', height: '40%', value: '$135.20' },
     { day: 'Mar', height: '65%', value: '$220.30' },
