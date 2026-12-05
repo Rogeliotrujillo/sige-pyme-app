@@ -133,17 +133,17 @@ export default function Settings({
   return (
     <div className="space-y-8 pb-12">
       <div>
-        <h2 className="text-3xl font-bold text-on-background tracking-tight font-sans">Configuración del Sistema</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-on-background tracking-tight font-sans">Configuración del Sistema</h2>
         <p className="text-sm font-medium text-on-surface-variant mt-1 font-sans">
           Administre la información de su empresa, usuarios, facturación y métodos de pago.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         {/* Left 2 Cols: Forms */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-2 space-y-6 lg:space-y-8">
           {/* Company Data & Billing Settings */}
-          <div className="bg-white border border-outline-variant/60 rounded-[24px] p-6 shadow-sm space-y-6">
+          <div className="bg-white border border-outline-variant/60 rounded-[24px] p-4 sm:p-6 shadow-sm space-y-6">
             <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
               <span className="material-symbols-outlined text-primary text-[28px]">domain</span>
               <h3 className="text-sm font-black text-on-surface uppercase tracking-wider font-sans">Datos de la Empresa y Facturación</h3>
@@ -248,7 +248,7 @@ export default function Settings({
               <div className="flex justify-end pt-3">
                 <button
                   type="submit"
-                  className="bg-primary hover:bg-primary-container text-white px-6 py-3 rounded-xl text-xs font-bold shadow-md shadow-primary/10 transition-all active:scale-95 cursor-pointer font-sans flex items-center gap-2"
+                  className="w-full sm:w-auto bg-primary hover:bg-primary-container text-white px-6 py-3 rounded-xl text-xs font-bold shadow-md shadow-primary/10 transition-all active:scale-95 cursor-pointer font-sans flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-[18px]">save</span>
                   <span>Guardar Configuración</span>
@@ -258,7 +258,7 @@ export default function Settings({
           </div>
 
           {/* User Role Management */}
-          <div className="bg-white border border-outline-variant/60 rounded-[24px] p-6 shadow-sm space-y-6">
+          <div className="bg-white border border-outline-variant/60 rounded-[24px] p-4 sm:p-6 shadow-sm space-y-6">
             <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
               <span className="material-symbols-outlined text-primary text-[28px]">group</span>
               <h3 className="text-sm font-black text-on-surface uppercase tracking-wider font-sans">Gestión de Usuarios y Roles</h3>
@@ -317,7 +317,7 @@ export default function Settings({
                 <div className="flex justify-end pt-1">
                   <button
                     type="submit"
-                    className="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all active:scale-95 cursor-pointer font-sans flex items-center gap-1.5"
+                    className="w-full sm:w-auto bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all active:scale-95 cursor-pointer font-sans flex items-center justify-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[16px] !font-bold">add</span>
                     <span>Registrar Colaborador</span>
@@ -328,13 +328,13 @@ export default function Settings({
 
             {/* User List Table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full min-w-[540px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-outline-variant/40 text-[10px] font-extrabold text-on-surface-variant uppercase tracking-wider">
-                    <th className="pb-3">Colaborador</th>
-                    <th className="pb-3">Usuario</th>
-                    <th className="pb-3">Rol</th>
-                    <th className="pb-3">Estado</th>
+                    <th className="pb-3 pr-3">Colaborador</th>
+                    <th className="pb-3 pr-3">Usuario</th>
+                    <th className="pb-3 pr-3">Rol</th>
+                    <th className="pb-3 pr-3">Estado</th>
                     {isAdmin && <th className="pb-3 text-right">Acciones</th>}
                   </tr>
                 </thead>
@@ -391,8 +391,8 @@ export default function Settings({
         </div>
 
         {/* Right Col: Payment Methods Status */}
-        <div className="space-y-8">
-          <div className="bg-white border border-outline-variant/60 rounded-[24px] p-6 shadow-sm space-y-6">
+        <div className="space-y-6 lg:space-y-8">
+          <div className="bg-white border border-outline-variant/60 rounded-[24px] p-4 sm:p-6 shadow-sm space-y-6">
             <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
               <span className="material-symbols-outlined text-primary text-[28px]">payments</span>
               <h3 className="text-sm font-black text-on-surface uppercase tracking-wider font-sans">Métodos de Pago Habilitados</h3>
@@ -403,14 +403,14 @@ export default function Settings({
 
             <div className="space-y-4">
               {/* Yappy */}
-              <div className="flex items-center justify-between p-4 bg-slate-50 border border-outline-variant/30 rounded-2xl">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-600 rounded-xl text-white flex items-center justify-center font-bold text-xs">
+              <div className="flex items-center justify-between gap-3 p-4 bg-slate-50 border border-outline-variant/30 rounded-2xl">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 bg-blue-600 rounded-xl text-white flex items-center justify-center font-bold text-xs shrink-0">
                     YP
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-on-surface font-sans">Yappy Banco General</p>
-                    <p className="text-[10px] text-on-surface-variant font-medium mt-0.5">Transferencia QR Directa</p>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-on-surface font-sans truncate">Yappy Banco General</p>
+                    <p className="text-[10px] text-on-surface-variant font-medium mt-0.5 truncate">Transferencia QR Directa</p>
                   </div>
                 </div>
                 <button

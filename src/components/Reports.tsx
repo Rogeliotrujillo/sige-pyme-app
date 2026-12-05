@@ -52,10 +52,10 @@ export default function Reports({ transactions, products, customers, onNavigate 
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-on-background tracking-tight font-sans">Módulo de Reportes</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-on-background tracking-tight font-sans">Módulo de Reportes</h2>
           <p className="text-sm font-medium text-on-surface-variant mt-1 font-sans">Análisis avanzados, balances y estadísticas del negocio.</p>
         </div>
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
           <button
             onClick={handleExportExcel}
             className="flex-1 md:flex-none bg-white hover:bg-surface-container border border-outline-variant/60 text-on-surface px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer font-sans"
@@ -74,14 +74,14 @@ export default function Reports({ transactions, products, customers, onNavigate 
       </div>
 
       {/* Date Filter & Tab Selection Card */}
-      <div className="bg-white border border-outline-variant/60 rounded-[24px] p-6 shadow-sm space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-outline-variant/40 pb-5">
+      <div className="bg-white border border-outline-variant/60 rounded-[24px] p-4 sm:p-6 shadow-sm space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-outline-variant/40 pb-5">
           <div className="flex flex-wrap gap-1.5 bg-surface-container-low p-1 rounded-2xl border border-outline-variant/40">
             {(['ventas', 'inventario', 'clientes', 'financiero'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all uppercase tracking-wider cursor-pointer font-sans ${
+                className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all uppercase tracking-wider cursor-pointer font-sans ${
                   activeTab === tab
                     ? 'bg-primary text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -93,8 +93,8 @@ export default function Reports({ transactions, products, customers, onNavigate 
           </div>
 
           {/* Date Filter Inputs */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 bg-slate-50 border border-outline-variant/50 rounded-xl px-3 py-2 text-xs">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+            <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-slate-50 border border-outline-variant/50 rounded-xl px-3 py-2 text-xs">
               <span className="text-[10px] font-bold text-on-surface-variant uppercase font-sans">Desde:</span>
               <input
                 type="date"
@@ -103,7 +103,7 @@ export default function Reports({ transactions, products, customers, onNavigate 
                 className="bg-transparent text-on-surface font-semibold outline-none border-none cursor-pointer"
               />
             </div>
-            <div className="flex items-center gap-1.5 bg-slate-50 border border-outline-variant/50 rounded-xl px-3 py-2 text-xs">
+            <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-slate-50 border border-outline-variant/50 rounded-xl px-3 py-2 text-xs">
               <span className="text-[10px] font-bold text-on-surface-variant uppercase font-sans">Hasta:</span>
               <input
                 type="date"
@@ -140,9 +140,9 @@ export default function Reports({ transactions, products, customers, onNavigate 
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Left Chart: Sales Trends by Payment Method */}
-              <div className="p-5 border border-outline-variant/50 rounded-2xl space-y-4">
+              <div className="p-4 sm:p-5 border border-outline-variant/50 rounded-2xl space-y-4">
                 <h3 className="text-xs font-bold text-on-surface uppercase tracking-wider font-sans">Distribución por Método de Pago</h3>
-                <div className="h-[200px] flex items-end gap-6 pt-4 pb-2 px-4 border-b border-outline-variant/30">
+                <div className="h-[200px] flex items-end gap-3 sm:gap-6 pt-4 pb-2 px-2 sm:px-4 border-b border-outline-variant/30">
                   {/* Yappy Bar */}
                   <div className="flex-1 flex flex-col items-center group">
                     <div className="text-[10px] font-extrabold text-on-surface mb-2">${yappySales.toFixed(2)}</div>
@@ -292,9 +292,9 @@ export default function Reports({ transactions, products, customers, onNavigate 
               </div>
             </div>
 
-            <div className="p-6 bg-slate-50 border border-outline-variant/40 rounded-2xl space-y-4">
+            <div className="p-4 sm:p-6 bg-slate-50 border border-outline-variant/40 rounded-2xl space-y-4">
               <h3 className="text-xs font-bold text-on-surface uppercase tracking-wider font-sans">Balance Financiero Semanal (Panamá)</h3>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 bg-white border border-outline-variant/30 rounded-xl">
                   <span className="text-[10px] font-bold text-on-surface-variant uppercase font-sans">Secuencia de Facturación</span>
                   <p className="text-lg font-black text-on-surface font-sans mt-1">#INV-8832 a #INV-8848</p>

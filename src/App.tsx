@@ -62,6 +62,7 @@ export default function App() {
 
   const [currentScreen, setCurrentScreen] = useState<Screen>('login');
   const [transitionType, setTransitionType] = useState<TransitionType>('none');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -223,17 +224,30 @@ export default function App() {
   }
 
   return (
-    <div className="bg-slate-50 text-on-background font-sans min-h-screen">
+    <div className="bg-slate-50 text-on-background font-sans min-h-screen overflow-x-hidden">
       {/* Shared Sidebar */}
-      <Sidebar currentScreen={currentScreen} onNavigate={handleNavigate} onLogout={handleLogout} currentUser={currentUser} />
+      <Sidebar
+        currentScreen={currentScreen}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        currentUser={currentUser}
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+      />
 
-      {/* Main Panel Wrapper offset left by 64 (the sidebar width) */}
-      <div className="pl-64 min-h-screen flex flex-col">
+      {/* Main Panel Wrapper offset left by 64 on desktop */}
+      <div className="lg:pl-64 min-h-screen flex flex-col">
         {/* Fixed Top Navigation Bar */}
-        <Header currentScreen={currentScreen} onNavigate={handleNavigate} currentUser={currentUser} onLogout={handleLogout} />
+        <Header
+          currentScreen={currentScreen}
+          onNavigate={handleNavigate}
+          currentUser={currentUser}
+          onLogout={handleLogout}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+        />
 
         {/* Dynamic Page Stage Container offset top by 16 (64px) for fixed header */}
-        <main className="mt-16 p-10 flex-grow relative overflow-hidden">
+        <main className="mt-16 p-4 sm:p-6 lg:p-10 flex-grow relative overflow-x-hidden">
           <AnimatePresence mode="wait" custom={transitionType}>
             <motion.div
               key={currentScreen}
@@ -310,12 +324,12 @@ export default function App() {
         </main>
 
         {/* Footer */}
-        <footer className="px-10 py-5 border-t border-outline-variant/60 text-xs text-on-surface-variant font-medium flex justify-between items-center bg-white">
+        <footer className="px-4 sm:px-6 lg:px-10 py-5 border-t border-outline-variant/60 text-xs text-on-surface-variant font-medium flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-left bg-white">
           <p>© 2026 SIGE-PYME Gestión Empresarial Panamá. Todos los derechos reservados.</p>
-          <div className="flex gap-6">
-            <a href="#" onClick={(e) => { e.preventDefault(); alert('Cargando términos de servicio...'); }} className="hover:text-primary hover:underline transition-colors">Términos de Uso</a>
-            <a href="#" onClick={(e) => { e.preventDefault(); alert('Cargando políticas de privacidad...'); }} className="hover:text-primary hover:underline transition-colors">Privacidad de Datos</a>
-            <a href="#" onClick={(e) => { e.preventDefault(); alert('Iniciando ticket de soporte técnico...'); }} className="hover:text-primary hover:underline transition-colors">Soporte Técnico</a>
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
+            <a href="#" onClick={(e) => { e.preventDefault(); }} className="hover:text-primary hover:underline transition-colors">Términos de Uso</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); }} className="hover:text-primary hover:underline transition-colors">Privacidad de Datos</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); }} className="hover:text-primary hover:underline transition-colors">Soporte Técnico</a>
           </div>
         </footer>
       </div>

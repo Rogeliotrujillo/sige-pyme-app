@@ -67,15 +67,15 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
       {/* Welcome & Date Header */}
       <section className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-on-background tracking-tight font-sans">Panel de Control</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-on-background tracking-tight font-sans">Panel de Control</h2>
           <p className="text-sm font-medium text-on-surface-variant mt-1 font-sans">
             Indicadores financieros y comerciales del Mini Super en tiempo real.
           </p>
         </div>
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="flex items-center bg-white px-4 py-2.5 rounded-xl border border-outline-variant/60 shadow-sm text-xs font-bold text-on-surface-variant font-sans">
-            <span className="material-symbols-outlined text-primary text-[18px] mr-2">calendar_today</span>
-            <span>{new Date().toLocaleDateString('es-PA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
+          <div className="flex items-center bg-white px-3.5 sm:px-4 py-2.5 rounded-xl border border-outline-variant/60 shadow-sm text-xs font-bold text-on-surface-variant font-sans">
+            <span className="material-symbols-outlined text-primary text-[18px] mr-2 shrink-0">calendar_today</span>
+            <span className="truncate">{new Date().toLocaleDateString('es-PA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
           </div>
           <button
             type="button"
@@ -103,9 +103,9 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
       </section>
 
       {/* Summary Metrics (Bento Grid) */}
-      <section className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <section className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6">
         {/* Total Sales Metric */}
-        <div className="md:col-span-2 bg-primary rounded-[20px] p-6 text-white flex flex-col justify-between min-h-[170px] relative overflow-hidden shadow-lg shadow-primary/10">
+        <div className="md:col-span-2 bg-primary rounded-[20px] p-5 sm:p-6 text-white flex flex-col justify-between min-h-[160px] sm:min-h-[170px] relative overflow-hidden shadow-lg shadow-primary/10">
           <div className="relative z-10 flex justify-between items-start">
             <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
               <span className="material-symbols-outlined text-white text-[24px]">payments</span>
@@ -117,7 +117,7 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
           </div>
           <div className="relative z-10 mt-4">
             <p className="text-white/85 text-[11px] font-bold uppercase tracking-wider font-sans">Ventas de Hoy (Caja)</p>
-            <h3 className="text-4xl font-extrabold tracking-tight mt-1 font-sans">
+            <h3 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 font-sans">
               ${totalSalesValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
             </h3>
           </div>
@@ -166,8 +166,8 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
       {/* Middle Section: Alerts and Weekly Chart */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sales Chart Panel */}
-        <div className="lg:col-span-2 bg-white rounded-[20px] p-6 border border-outline-variant/60 shadow-sm flex flex-col">
-          <div className="flex justify-between items-center mb-6">
+        <div className="lg:col-span-2 bg-white rounded-[20px] p-5 sm:p-6 border border-outline-variant/60 shadow-sm flex flex-col">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
             <div>
               <h4 className="text-base font-bold text-on-surface font-sans">Rendimiento Semanal de Ventas</h4>
               <p className="text-xs text-on-surface-variant font-medium font-sans">Cierre de caja consolidado por día de la semana</p>
@@ -183,16 +183,15 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
           </div>
 
           {/* Graphical Bars */}
-          <div className="flex-1 min-h-[220px] flex items-end justify-between gap-3 px-2 pt-4 border-b border-outline-variant/40 pb-2">
+          <div className="flex-1 min-h-[210px] flex items-end justify-between gap-1.5 sm:gap-3 px-1 sm:px-2 pt-4 border-b border-outline-variant/40 pb-2">
             {chartData.map((data) => {
-              const isHighlighted = selectedDay === data.day;
               return (
                 <div
                   key={data.day}
                   onClick={() => setSelectedDay(data.day)}
-                  className="flex-1 flex flex-col items-center group cursor-pointer"
+                  className="flex-1 flex flex-col items-center group cursor-pointer min-w-0"
                 >
-                  <div className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md mb-2 transition-all duration-200 ${
+                  <div className={`text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md mb-2 transition-all duration-200 truncate max-w-full ${
                     selectedDay === data.day
                       ? 'bg-primary text-white scale-100 shadow-sm shadow-primary/25'
                       : 'bg-slate-100 text-on-surface-variant opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100'
@@ -211,7 +210,7 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
                     ></div>
                   </div>
 
-                  <span className={`block text-xs mt-2.5 transition-colors duration-200 ${
+                  <span className={`block text-[11px] sm:text-xs mt-2.5 transition-colors duration-200 ${
                     selectedDay === data.day
                       ? 'text-primary font-bold'
                       : 'text-on-surface-variant font-medium'
@@ -223,7 +222,7 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
             })}
           </div>
 
-          <div className="flex justify-between items-center mt-3 text-[11px] text-on-surface-variant font-medium font-sans">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 mt-3 text-[11px] text-on-surface-variant font-medium font-sans">
             <span>Día de mayor facturación: <strong className="text-primary">Jueves ({chartData.find(d => d.day === 'Jue')?.value})</strong></span>
             <span>Actualizado en tiempo real</span>
           </div>
@@ -278,14 +277,14 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
 
       {/* Recent Transactions Panel */}
       <section className="bg-white rounded-[20px] border border-outline-variant/60 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-outline-variant/60 flex justify-between items-center bg-slate-50">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-outline-variant/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-slate-50">
           <div>
             <h4 className="text-base font-bold text-on-surface font-sans">Transacciones del Turno</h4>
             <p className="text-xs text-on-surface-variant font-medium font-sans">Historial de ventas recientes en el punto de venta</p>
           </div>
           <button
             onClick={() => onNavigate('reports')}
-            className="text-primary hover:text-primary-container font-bold text-xs flex items-center gap-1 hover:underline cursor-pointer font-sans"
+            className="text-primary hover:text-primary-container font-bold text-xs flex items-center gap-1 hover:underline cursor-pointer font-sans shrink-0"
           >
             <span>Ver reporte extendido</span>
             <span className="material-symbols-outlined text-[16px] !font-bold">chevron_right</span>
@@ -293,7 +292,7 @@ export default function Dashboard({ onNavigate, transactions, products = [], cus
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[640px] text-left border-collapse">
             <thead className="bg-slate-100/50 border-b border-slate-200">
               <tr>
                 <th className="px-6 py-3 text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Factura N°</th>

@@ -207,11 +207,13 @@ export default function POS({
     return c.name.toLowerCase().includes(q) || c.cedula.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q);
   });
 
+  const totalBasketUnits = basket.reduce((sum, item) => sum + item.quantity, 0);
+
   return (
-    <div className="flex h-[calc(100vh-64px-40px)] gap-6 -mt-4 -mx-10 overflow-hidden bg-slate-50">
+    <div className="flex flex-col lg:flex-row lg:h-[calc(100vh-64px-40px)] gap-4 lg:gap-6 -mx-4 sm:-mx-6 lg:-mx-10 -my-4 sm:-my-6 lg:-mt-4 lg:mb-0 lg:overflow-hidden bg-slate-50 pb-20 lg:pb-0">
       {/* Left Panel: Product Selection */}
-      <section className="flex-1 px-10 py-6 overflow-y-auto bg-slate-50 flex flex-col">
-        <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <section className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-4 sm:py-6 lg:overflow-y-auto bg-slate-50 flex flex-col">
+        <div className="mb-5 sm:mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4">
           <div>
             <h2 className="text-xl font-bold text-on-background font-sans leading-none">Punto de Venta (POS)</h2>
             <p className="text-xs font-medium text-on-surface-variant mt-1.5 font-sans">
@@ -220,7 +222,7 @@ export default function POS({
           </div>
 
           {/* Product Search Box */}
-          <div className="relative w-72">
+          <div className="relative w-full md:w-72">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/70 text-[18px]">
               search
             </span>
@@ -252,7 +254,7 @@ export default function POS({
         </div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 overflow-y-auto flex-1 content-start pr-1 pb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 lg:overflow-y-auto flex-1 content-start pr-0 sm:pr-1 pb-2 lg:pb-6">
           {filteredProducts.map(product => {
             const isOutOfStock = product.stock <= 0;
             return (
@@ -281,9 +283,9 @@ export default function POS({
                     {product.name}
                   </h3>
                 </div>
-                <div className="flex justify-between items-center pt-1">
+                <div className="flex justify-between items-center pt-1 gap-2">
                   <p className="text-primary font-extrabold text-base font-sans">${product.price.toFixed(2)}</p>
-                  <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase bg-slate-100 text-slate-800">
+                  <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase bg-slate-100 text-slate-800 truncate max-w-[140px]">
                     {product.category}
                   </span>
                 </div>
@@ -293,9 +295,32 @@ export default function POS({
         </div>
       </section>
 
+      {/* Mobile Sticky Cart Summary Bar */}
+      {totalBasketUnits > 0 && (
+        <div className="lg:hidden fixed bottom-3 left-3 right-3 z-30">
+          <button
+            type="button"
+            onClick={() => document.getElementById('pos-cart-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="w-full bg-primary text-white rounded-2xl px-4 py-3 shadow-xl shadow-primary/25 flex items-center justify-between cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[20px]">shopping_cart</span>
+              <span className="text-xs font-bold font-sans">{totalBasketUnits} {totalBasketUnits === 1 ? 'producto' : 'productos'} en carrito</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-extrabold font-sans">${total.toFixed(2)}</span>
+              <span className="material-symbols-outlined text-[18px]">arrow_downward</span>
+            </div>
+          </button>
+        </div>
+      )}
+
       {/* Right Panel: Receipt Panel */}
-      <aside className="w-[400px] bg-white border-l border-outline-variant/60 flex flex-col h-full shadow-sm relative">
-        <div className="p-6 flex justify-between items-center border-b border-outline-variant/60 bg-surface-container-low/20">
+      <aside
+        id="pos-cart-panel"
+        className="w-full lg:w-[400px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-outline-variant/60 flex flex-col lg:h-full shadow-sm relative"
+      >
+        <div className="p-4 sm:p-6 flex justify-between items-center border-b border-outline-variant/60 bg-surface-container-low/20">
           <div>
             <h3 className="text-sm font-bold text-on-surface font-sans">Venta Activa</h3>
             <p className="text-[10px] font-semibold text-on-surface-variant font-mono mt-0.5 uppercase">
@@ -437,7 +462,7 @@ export default function POS({
         </div>
 
         {/* POS Calculation and Action Box */}
-        <div className="p-6 bg-slate-50 border-t border-outline-variant/60">
+        <div className="p-4 sm:p-6 bg-slate-50 border-t border-outline-variant/60">
           <div className="space-y-2 mb-4">
             <div className="flex justify-between text-xs font-semibold text-on-surface-variant font-sans">
               <span>Subtotal</span>
@@ -549,7 +574,7 @@ export default function POS({
       {/* Quick Customer Creation Modal */}
       {showCustomerModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-[24px] max-w-sm w-full p-6 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-250">
+          <div className="bg-white rounded-[24px] max-w-sm w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-250">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xs font-bold text-on-surface uppercase tracking-wider font-sans">Registrar Cliente Quick</h3>
               <button
@@ -643,7 +668,7 @@ export default function POS({
       {/* Invoice Success Modal (DGI Panamá Standard Layout!) */}
       {showSuccessModal && latestInvoice && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-[24px] max-w-sm w-full p-5 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-[24px] max-w-sm w-full max-h-[90vh] overflow-y-auto p-5 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex flex-col items-center">
               {/* Success Ring */}
               <div className="w-11 h-11 bg-green-50 text-green-700 rounded-full flex items-center justify-center mb-3">

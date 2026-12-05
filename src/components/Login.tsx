@@ -90,12 +90,12 @@ export default function Login({ onLogin, onRegister }: LoginProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
       {/* Dynamic background shapes */}
       <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-primary/5 blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-tertiary/5 blur-3xl pointer-events-none"></div>
 
-      <div className="w-full max-w-md bg-white rounded-[32px] border border-outline-variant/60 shadow-xl overflow-hidden p-8 relative z-10">
+      <div className="w-full max-w-md bg-white rounded-3xl sm:rounded-[32px] border border-outline-variant/60 shadow-xl overflow-hidden p-5 sm:p-8 relative z-10">
         {/* Header Logo */}
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-white shadow-lg shadow-primary/20 mb-4">
@@ -196,20 +196,22 @@ export default function Login({ onLogin, onRegister }: LoginProps) {
               <p className="text-[10px] font-black text-on-surface-variant text-center uppercase tracking-wider mb-4 font-sans">
                 Perfiles guardados en este dispositivo
               </p>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {savedDeviceProfiles.map(user => (
                   <button
                     key={user.username}
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => handleQuickLogin(user.username)}
-                    className="flex flex-col items-center justify-center p-3 bg-surface-container-low hover:bg-primary/5 border border-outline-variant/40 hover:border-primary/30 rounded-2xl transition-all cursor-pointer group disabled:opacity-60"
+                    className="flex sm:flex-col items-center sm:justify-center gap-3 sm:gap-0 p-3 bg-surface-container-low hover:bg-primary/5 border border-outline-variant/40 hover:border-primary/30 rounded-2xl transition-all cursor-pointer group disabled:opacity-60 text-left sm:text-center"
                   >
-                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform">
                       {user.role[0]}
                     </div>
-                    <span className="text-[10px] font-bold text-on-surface mt-2 font-sans">{user.name}</span>
-                    <span className="text-[9px] font-semibold text-on-surface-variant font-mono mt-0.5">{user.role}</span>
+                    <div className="min-w-0 sm:w-full">
+                      <span className="block text-[11px] sm:text-[10px] font-bold text-on-surface sm:mt-2 font-sans truncate">{user.name}</span>
+                      <span className="block text-[9px] font-semibold text-on-surface-variant font-mono mt-0.5">{user.role}</span>
+                    </div>
                   </button>
                 ))}
               </div>
@@ -258,7 +260,7 @@ export default function Login({ onLogin, onRegister }: LoginProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[10px] font-extrabold text-on-surface-variant uppercase tracking-wider mb-1.5 font-sans">
                   Contraseña
@@ -304,7 +306,7 @@ export default function Login({ onLogin, onRegister }: LoginProps) {
         )}
       </div>
 
-      <p className="text-xs text-on-surface-variant/60 font-sans mt-6">
+      <p className="text-xs text-on-surface-variant/60 font-sans mt-6 text-center px-4">
         © 2026 SIGE-PYME Panamá · Gestión Empresarial de PYMEs
       </p>
     </div>

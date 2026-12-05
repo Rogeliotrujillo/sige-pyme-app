@@ -125,14 +125,14 @@ export default function Inventory({
       {/* Page Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-on-background tracking-tight font-sans">Gestión de Inventario</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-on-background tracking-tight font-sans">Gestión de Inventario</h2>
           <p className="text-sm font-medium text-on-surface-variant mt-1 font-sans">
             Supervise, actualice y controle las existencias de productos en tiempo real.
           </p>
         </div>
         <button
           onClick={handleOpenAddModal}
-          className="bg-primary hover:bg-primary-container text-white flex items-center gap-2 px-5 py-3 rounded-xl shadow-lg hover:shadow-primary/20 hover:scale-[1.01] active:scale-95 transition-all font-bold text-xs cursor-pointer font-sans"
+          className="w-full sm:w-auto bg-primary hover:bg-primary-container text-white flex items-center justify-center gap-2 px-5 py-3 rounded-xl shadow-lg hover:shadow-primary/20 hover:scale-[1.01] active:scale-95 transition-all font-bold text-xs cursor-pointer font-sans"
         >
           <span className="material-symbols-outlined text-[18px] !font-bold">add</span>
           <span>Añadir Producto</span>
@@ -224,7 +224,7 @@ export default function Inventory({
 
         {/* Table Body */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[780px] text-left border-collapse">
             <thead className="bg-surface-container-low/50 border-b border-outline-variant/40">
               <tr>
                 <th className="px-6 py-3 text-[10px] font-bold uppercase text-on-surface-variant tracking-wider">Código SKU</th>
@@ -318,7 +318,7 @@ export default function Inventory({
       {/* Add Product Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-[24px] max-w-md w-full p-6 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-[24px] max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-5">
               <h3 className="text-sm font-bold text-on-surface font-sans">Registrar Producto de Inventario</h3>
               <button
@@ -344,7 +344,7 @@ export default function Inventory({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-sans">
                     Código SKU (Autogenerado o Manual)
@@ -376,7 +376,7 @@ export default function Inventory({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-sans">
                     Precio Balboas/Dólares ($)
@@ -405,7 +405,7 @@ export default function Inventory({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-sans">
                     Stock Inicial
@@ -470,7 +470,7 @@ export default function Inventory({
       {/* Edit Product Modal */}
       {showEditModal && editingProduct && (
         <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-[24px] max-w-md w-full p-6 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-[24px] max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-5">
               <h3 className="text-sm font-bold text-on-surface font-sans">Editar Producto de Catálogo</h3>
               <button
@@ -498,7 +498,7 @@ export default function Inventory({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-sans">
                     Código SKU
@@ -530,7 +530,7 @@ export default function Inventory({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-sans">
                     Precio ($)
@@ -557,7 +557,7 @@ export default function Inventory({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-sans">
                     Stock

@@ -36,6 +36,11 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
 
   const handleSelectCustomer = (id: string) => {
     setSelectedCustomerId(id);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setTimeout(() => {
+        document.getElementById('customerDetail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
   };
 
   const handleRegisterCustomer = async (e: React.FormEvent) => {
@@ -67,9 +72,9 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
   };
 
   return (
-    <div className="flex h-[calc(100vh-64px-40px)] gap-6 -mt-4 -mx-10 overflow-hidden bg-background">
+    <div className="flex flex-col lg:flex-row lg:h-[calc(100vh-64px-40px)] gap-4 lg:gap-6 -mx-4 sm:-mx-6 lg:-mx-10 -my-4 sm:-my-6 lg:-mt-4 lg:mb-0 lg:overflow-hidden bg-background">
       {/* Left Directory Side */}
-      <div className="flex-grow flex flex-col min-w-0 px-10 py-6 overflow-y-auto">
+      <div className="flex-grow flex flex-col min-w-0 px-4 sm:px-6 lg:px-10 py-4 sm:py-6 lg:overflow-y-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-6">
           <div>
             <h2 className="text-xl font-bold text-on-background font-sans leading-none">Gestión de Clientes</h2>
@@ -77,7 +82,7 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
           </div>
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold shadow-md shadow-primary/10 transition-all active:scale-95 cursor-pointer font-sans"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold shadow-md shadow-primary/10 transition-all active:scale-95 cursor-pointer font-sans"
           >
             <span className="material-symbols-outlined text-[16px] !font-bold">person_add</span>
             <span>Registrar Cliente</span>
@@ -88,7 +93,7 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
         <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
           <button
             onClick={() => setFilter('All')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
+            className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
               filter === 'All'
                 ? 'bg-primary/10 border-primary text-primary'
                 : 'bg-white border-outline-variant/60 text-on-surface-variant hover:border-outline-variant'
@@ -99,7 +104,7 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
           </button>
           <button
             onClick={() => setFilter('VIP')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
+            className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
               filter === 'VIP'
                 ? 'bg-primary/10 border-primary text-primary'
                 : 'bg-white border-outline-variant/60 text-on-surface-variant hover:border-outline-variant'
@@ -110,7 +115,7 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
           </button>
           <button
             onClick={() => setFilter('Deuda Pendiente')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
+            className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
               filter === 'Deuda Pendiente'
                 ? 'bg-primary/10 border-primary text-primary'
                 : 'bg-white border-outline-variant/60 text-on-surface-variant hover:border-outline-variant'
@@ -121,7 +126,7 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
           </button>
           <button
             onClick={() => setFilter('Inactivos')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
+            className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
               filter === 'Inactivos'
                 ? 'bg-primary/10 border-primary text-primary'
                 : 'bg-white border-outline-variant/60 text-on-surface-variant hover:border-outline-variant'
@@ -134,8 +139,8 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
 
         {/* Customer Table Box */}
         <div className="flex-1 bg-white rounded-2xl border border-outline-variant/60 shadow-sm overflow-hidden flex flex-col">
-          <div className="overflow-y-auto flex-grow">
-            <table className="w-full text-left border-collapse">
+          <div className="overflow-auto flex-grow">
+            <table className="w-full min-w-[620px] text-left border-collapse">
               <thead className="sticky top-0 bg-surface-container-low text-on-surface-variant border-b border-outline-variant/50 z-10">
                 <tr>
                   <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-wider">Nombre</th>
@@ -224,7 +229,7 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
       {/* Right Detail Sidebar */}
       <aside
         id="customerDetail"
-        className="w-[360px] bg-white border-l border-outline-variant/60 flex flex-col h-full shadow-sm"
+        className="w-full lg:w-[360px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-outline-variant/60 flex flex-col lg:h-full shadow-sm"
       >
         {selectedCustomer ? (
           <>
@@ -378,7 +383,7 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
       {/* Add Customer Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-[24px] max-w-md w-full p-6 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-[24px] max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-5">
               <h3 className="text-sm font-bold text-on-surface font-sans">Registrar Nuevo Cliente</h3>
               <button
@@ -404,7 +409,7 @@ export default function Customers({ customers, onNavigate, onAddCustomer }: Cust
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 font-sans">
                     ID / Cédula
